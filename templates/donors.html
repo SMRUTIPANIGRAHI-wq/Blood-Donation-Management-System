@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Donors{% endblock %}
+
+{% block content %}
+<section class="list-page">
+  <p class="eyebrow">Directory</p>
+  <h1>Registered donors</h1>
+
+  {% if just_registered %}
+    <div class="banner banner-success">You're on the list. Thank you for registering.</div>
+  {% endif %}
+
+  <form method="GET" class="filter-bar">
+    <select name="blood_group">
+      <option value="">All blood groups</option>
+      {% for g in blood_groups %}
+        <option value="{{ g }}" {{ 'selected' if g == selected_group }}>{{ g }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="city" placeholder="Filter by city" value="{{ selected_city }}">
+    <button type="submit" class="btn btn-primary btn-small">Filter</button>
+    <a href="{{ url_for('donors') }}" class="btn btn-ghost btn-small">Clear</a>
+  </form>
+
+  {% if donors %}
+    <table class="data-table">
+      <thead>
+        <tr><th>Name</th><th>Group</th><th>Age</th><th>City</th><th>Phone</th><th>Last donation</th></tr>
+      </thead>
+      <tbody>
+        {% for d in donors %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td><span class="chip chip-blood">{{ d.blood_group }}</span></td>
+          <td>{{ d.age }}</td>
+          <td>{{ d.city }}</td>
+          <td>{{ d.phone }}</td>
+          <td>{{ d.last_donation_date or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">No donors match yet. <a href="{{ url_for('register') }}">Be the first to register →</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Blood Donation Management</p>
+  <h1>One donor, matched<br>in the right city,<br>at the right time.</h1>
+  <p class="hero-sub">
+    LifeDrop tracks donors, matches urgent hospital requests against
+    compatible blood groups, and uses a trained model to screen who's
+    currently eligible to give blood.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Register as a Donor</a>
+    <a href="{{ url_for('blood_requests') }}" class="btn btn-ghost">Raise a Request</a>
+  </div>
+</section>
+
+<section class="stat-row">
+  <div class="stat-card">
+    <span class="stat-number">{{ stats.total_donors }}</span>
+    <span class="stat-label">Registered donors</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number">{{ stats.open_requests }}</span>
+    <span class="stat-label">Open requests</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number">{{ stats.total_requests }}</span>
+    <span class="stat-label">Total requests logged</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Blood group distribution</h2>
+    <span class="panel-note">Live from the donor directory</span>
+  </div>
+  {% if distribution %}
+    <canvas id="distributionChart" height="90"></canvas>
+  {% else %}
+    <p class="empty-state">No donors registered yet — the chart will fill in as people sign up.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent requests</h2>
+    <a href="{{ url_for('blood_requests') }}" class="panel-link">View all →</a>
+  </div>
+  {% if recent_requests %}
+    <table class="data-table">
+      <thead>
+        <tr><th>Patient</th><th>Hospital</th><th>Group</th><th>City</th><th>Urgency</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent_requests %}
+        <tr>
+          <td>{{ r.patient_name }}</td>
+          <td>{{ r.hospital }}</td>
+          <td><span class="chip chip-blood">{{ r.blood_group }}</span></td>
+          <td>{{ r.city }}</td>
+          <td><span class="chip chip-{{ r.urgency|lower }}">{{ r.urgency }}</span></td>
+          <td>{{ r.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">No requests logged yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if distribution %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  fetch("{{ url_for('api_stats') }}")
+    .then(res => res.json())
+    .then(data => {
+      const ctx = document.getElementById('distributionChart');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Donors',
+            data: data.values,
+            backgroundColor: '#B3202C',
+            borderRadius: 4,
+            maxBarThickness: 40,
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EAE4DF' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    });
+</script>
+{% endif %}
+{% endblock %}

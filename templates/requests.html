@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+
+{% block content %}
+<section class="list-page">
+  <p class="eyebrow">Hospital &amp; patient requests</p>
+  <h1>Raise or track a blood request</h1>
+
+  {% if just_submitted %}
+    <div class="banner banner-success">Request logged. Matching donors are shown below.</div>
+  {% endif %}
+
+  <details class="collapsible" {{ 'open' if just_submitted else '' }}>
+    <summary>+ New request</summary>
+    <form method="POST" class="card-form">
+      <div class="field-grid">
+        <label class="field">
+          <span>Patient name</span>
+          <input type="text" name="patient_name" required>
+        </label>
+        <label class="field">
+          <span>Hospital</span>
+          <input type="text" name="hospital" required>
+        </label>
+        <label class="field">
+          <span>Blood group needed</span>
+          <select name="blood_group" required>
+            <option value="">Select</option>
+            {% for g in blood_groups %}<option>{{ g }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Units needed</span>
+          <input type="number" name="units_needed" min="1" value="1" required>
+        </label>
+        <label class="field">
+          <span>City</span>
+          <input type="text" name="city" required>
+        </label>
+        <label class="field">
+          <span>Urgency</span>
+          <select name="urgency" required>
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-wide">Submit request</button>
+    </form>
+  </details>
+
+  {% if requests %}
+    {% for r in requests %}
+    <article class="request-card">
+      <div class="request-head">
+        <div>
+          <h3>{{ r.patient_name }} <span class="chip chip-blood">{{ r.blood_group }}</span></h3>
+          <p class="request-meta">{{ r.hospital }} &middot; {{ r.city }} &middot; {{ r.units_needed }} unit(s) needed</p>
+        </div>
+        <span class="chip chip-{{ r.urgency|lower }}">{{ r.urgency }}</span>
+      </div>
+
+      {% if r.match_count > 0 %}
+        <p class="match-summary">{{ r.match_count }} compatible donor(s) found in {{ r.city }}:</p>
+        <ul class="match-list">
+          {% for m in r.matches %}
+            <li>{{ m.name }} — <span class="chip chip-blood chip-small">{{ m.blood_group }}</span> — {{ m.phone }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="match-summary match-empty">No compatible donors registered in {{ r.city }} yet.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  {% else %}
+    <p class="empty-state">No requests yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

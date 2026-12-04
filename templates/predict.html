@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Eligibility Check{% endblock %}
+
+{% block content %}
+<section class="form-page">
+  <p class="eyebrow">Machine learning</p>
+  <h1>Am I eligible to donate?</h1>
+  <p class="hero-sub">
+    A Random Forest model trained on donor screening patterns estimates
+    eligibility and, if you're not eligible yet, when you likely will be.
+  </p>
+
+  {% if error %}
+    <div class="banner banner-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" class="card-form">
+    <div class="field-grid">
+      <label class="field">
+        <span>Age</span>
+        <input type="number" name="age" min="16" max="90" required placeholder="27">
+      </label>
+      <label class="field">
+        <span>Weight (kg)</span>
+        <input type="number" step="0.1" name="weight" min="30" required placeholder="62">
+      </label>
+      <label class="field">
+        <span>Hemoglobin (g/dL)</span>
+        <input type="number" step="0.1" name="hemoglobin" min="5" required placeholder="13.5">
+      </label>
+      <label class="field">
+        <span>Days since last donation</span>
+        <input type="number" name="days_since_last_donation" min="0" placeholder="Leave blank if never donated">
+      </label>
+    </div>
+    <fieldset class="checkbox-group">
+      <legend>Health flags</legend>
+      <label class="checkbox"><input type="checkbox" name="has_chronic_condition"> Has a chronic condition</label>
+      <label class="checkbox"><input type="checkbox" name="has_recent_illness"> Recent illness/fever (last 2 weeks)</label>
+    </fieldset>
+    <button type="submit" class="btn btn-primary btn-wide">Check eligibility</button>
+  </form>
+
+  {% if result %}
+  <div class="result-card {{ 'result-eligible' if result.eligible else 'result-not-eligible' }}">
+    <div class="result-headline">
+      <span class="result-status">{{ "Eligible" if result.eligible else "Not eligible right now" }}</span>
+      <span class="result-confidence">{{ result.confidence }}% confidence</span>
+    </div>
+    {% if not result.eligible and result.next_eligible_date %}
+      <p class="result-detail">Estimated next eligible date: <strong>{{ result.next_eligible_date }}</strong></p>
+    {% elif not result.eligible %}
+      <p class="result-detail">Based on your health flags — check with a screening professional to confirm.</p>
+    {% else %}
+      <p class="result-detail">Looks like a good time to donate. A screener will still confirm on the day.</p>
+    {% endif %}
+
+    <p class="result-detail result-factors-label">Top factors the model weighed most:</p>
+    <ul class="factor-list">
+      {% for factor, weight in result.top_factors %}
+        <li><span>{{ factor.replace('_', ' ') }}</span><span class="factor-bar" style="--w: {{ (weight * 100)|round(0) }}%"></span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

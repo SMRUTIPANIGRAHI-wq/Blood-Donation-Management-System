@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}LifeDrop{% endblock %} · LifeDrop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="{{ url_for('home') }}">
+    <svg class="brand-pulse" viewBox="0 0 120 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 16 H30 L36 6 L44 26 L50 16 H62 L67 10 L72 22 L76 16 H120"
+            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>LifeDrop</span>
+  </a>
+  <nav class="site-nav">
+    <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}">Dashboard</a>
+    <a href="{{ url_for('donors') }}" class="{{ 'active' if request.endpoint == 'donors' }}">Donors</a>
+    <a href="{{ url_for('blood_requests') }}" class="{{ 'active' if request.endpoint == 'blood_requests' }}">Requests</a>
+    <a href="{{ url_for('predict') }}" class="{{ 'active' if request.endpoint == 'predict' }}">Eligibility Check</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-small">Become a Donor</a>
+  </nav>
+</header>
+
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <svg class="footer-pulse" viewBox="0 0 600 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M0 12 H240 L250 4 L260 20 L270 12 H600" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  <p>LifeDrop &middot; a beginner-built blood donation management system &middot; every pulse counts</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

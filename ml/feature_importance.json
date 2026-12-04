@@ -1,0 +1,8 @@
+{
+  "hemoglobin": 0.3053,
+  "age": 0.2027,
+  "has_chronic_condition": 0.1462,
+  "weight": 0.138,
+  "has_recent_illness": 0.1093,
+  "days_since_last_donation": 0.0984
+}
